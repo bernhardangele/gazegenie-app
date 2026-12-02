@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+results/
+plots/
+unzipped/
+configs/
+testfiles/*
+*.log
+.DS_Store

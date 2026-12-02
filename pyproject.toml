@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gazegenie"
+version = "0.2.0-dev"
+description = "Eye-movement fixation alignment and reading-measure analysis pipeline (CLI + Streamlit GUI)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "datasets",
+    "einops",
+    "eyekit>=0.7.0",
+    "icecream",
+    "jellyfish",
+    "lovely-tensors",
+    "matplotlib>=3.8.0",
+    "numpy>=1.22.4",
+    "openpyxl",
+    "pandas>=2.1.4",
+    "plotly",
+    "polars==2.1.0",
+    "pyarrow>=11.0.0",
+    "pycairo",
+    "pydantic>=2.0",
+    "pymovements==0.28.0",
+    "pytesseract",
+    "pytorch-lightning",
+    "pyyaml>=6.0.2",
+    "requests",
+    "scikit-learn>=1.2",
+    "scipy>=1.8.0",
+    "seaborn",
+    "stqdm",
+    "streamlit>=1.35",
+    "tensorboard",
+    "timm",
+    "torch==2.*",
+    "torchmetrics",
+    "tqdm>=4.63.0",
+    "transformers==4.*",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ipykernel",
+    "jupyter",
+    "playwright",
+    "pytest>=8.0",
+    "pytest-playwright",
+    "ruff",
+]
+
+[project.scripts]
+gazegenie = "gazegenie.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
