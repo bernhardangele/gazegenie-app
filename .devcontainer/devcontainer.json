@@ -1,0 +1,21 @@
+{
+  "name": "GazeGenie",
+  "image": "ghcr.io/bernhardangele/gazegenie-app:latest",
+  "remoteUser": "user",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "containerEnv": {
+    "PYTHONPATH": "${containerWorkspaceFolder}/src"
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "GazeGenie Web GUI",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "mkdir -p testfiles results plots fonts unzipped && cp -n /app/testfiles/*.asc testfiles/ 2>/dev/null || true",
+  "postAttachCommand": "pgrep -f 'streamlit run app.py' >/dev/null || nohup streamlit run app.py --server.port=8080 --server.address=0.0.0.0 --server.headless=true --server.enableCORS=false --server.enableXsrfProtection=false --server.maxUploadSize=500 >/tmp/gazegenie_streamlit.log 2>&1 &"
+}

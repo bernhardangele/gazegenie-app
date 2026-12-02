@@ -2,6 +2,12 @@
 
 A versatile tool for parsing, cleaning, aligning, and analysing fixations from eye-tracking reading experiments — supporting EyeLink `.asc` + `.ias` files (including multi-period Experiment Builder sessions), custom CSV/OCR stimuli, classical and DIST / DIST-Ensemble Wisdom-of-Crowds line-assignment algorithms, reading measures, and real-time animated GIF/APNG playback & fixation step-through.
 
+## Run in GitHub Codespaces (1-Click)
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/bernhardangele/gazegenie-app?quickstart=1)
+
+Clicking the badge above launches a pre-built 8 GB RAM container from `ghcr.io/bernhardangele/gazegenie-app:latest` with the `ABREV*.asc` example files ready and opens the GazeGenie web GUI automatically on port `8080`.
+
 ## Run via Docker (GHCR)
 
 > Note: After the first GitHub Actions build completes, set the package visibility for `ghcr.io/bernhardangele/gazegenie-app` to **Public** in GitHub Package settings so anyone (and Google Cloud Run) can pull it without authentication.
