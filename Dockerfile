@@ -18,11 +18,12 @@ RUN useradd -m -u 1000 user
 WORKDIR /app
 
 COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir "torch==2.*" --index-url https://download.pytorch.org/whl/cpu \
-    && pip install --no-cache-dir -r /app/requirements.txt
+RUN pip install --no-cache-dir "torch==2.*" torchvision --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r /app/requirements.txt
 
 COPY --chown=user:user . /app
-RUN pip install --no-cache-dir --no-deps .
+RUN pip install --no-cache-dir --no-deps . \
+    && python3 -c "import torch, torchvision, cairo, pytesseract; from gazegenie.alignment.dist_inference import set_up_models; print('Verified:', torch.__version__, torchvision.__version__)"
 
 ARG FETCH_OSF_TESTFILES=1
 RUN mkdir -p /app/results /app/plots /app/fonts /app/unzipped /app/testfiles \
