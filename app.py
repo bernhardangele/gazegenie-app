@@ -1641,6 +1641,10 @@ def main():
                 type=["asc", "zip", "tar"],
                 help="Drag and drop or select a single .asc file (or a .zip/.tar bundle containing an .asc file and its .ias files). Leave blank if using an example file.",
             )
+            st.caption(
+                "Tip: In GitHub Codespaces / Cloud Run, large uncompressed `.asc` files (>30 MB) can trigger HTTP 413 — "
+                "compress them into a `.zip` (~6× smaller) or drop them into `uploads/` in VS Code and select **Workspace Folder (uploads/)**."
+            )
             st.file_uploader(
                 "Upload .ias files (or .zip/.tar of .ias files) associated with the .asc file.",
                 accept_multiple_files=True,
@@ -1667,17 +1671,33 @@ def main():
                 st.radio(
                     "Should the uploaded file be used or the selected example file?",
                     index=1,
-                    options=["Uploaded File", "Example File"],
+                    options=["Uploaded File", "Example File", "Workspace Folder (uploads/)"],
                     key="single_file_tab_asc_tab_example_use_example_or_uploaded_file_choice",
                     horizontal=True,
-                    help="This selection determines if the uploaded .asc file on the top left or the selected example file on the top right will be used for processing.",
+                    help="This selection determines if the uploaded .asc file, an example file, or a file from the workspace uploads/ folder will be used for processing.",
                 )
 
-        _active_single_src = (
-            st.session_state.get("single_file_tab_asc_tab_example_file_choice")
-            if st.session_state.get("single_file_tab_asc_tab_example_use_example_or_uploaded_file_choice") == "Example File"
-            else st.session_state.get("single_asc_uploaded_file")
-        )
+        if st.session_state.get("single_file_tab_asc_tab_example_use_example_or_uploaded_file_choice") == "Workspace Folder (uploads/)":
+            _ws_files = _list_workspace_upload_files()
+            _ws_c1, _ws_c2 = st.columns((3, 1))
+            _ws_c1.selectbox(
+                "Select .asc/.zip/.tar from workspace uploads/ folder",
+                options=_ws_files,
+                format_func=lambda p: str(p),
+                key="single_asc_workspace_file_choice",
+            )
+            _ws_c2.markdown("<div style='height: 1.7rem;'></div>", unsafe_allow_html=True)
+            _ws_c2.button("🔄 Refresh uploads/", key="refresh_single_asc_uploads_btn")
+            if not _ws_files:
+                st.info("No `.asc`, `.zip`, or `.tar` files found in `uploads/`. Drag & drop files into `uploads/` in VS Code.")
+
+        _src_mode = st.session_state.get("single_file_tab_asc_tab_example_use_example_or_uploaded_file_choice")
+        if _src_mode == "Example File":
+            _active_single_src = st.session_state.get("single_file_tab_asc_tab_example_file_choice")
+        elif _src_mode == "Workspace Folder (uploads/)":
+            _active_single_src = st.session_state.get("single_asc_workspace_file_choice")
+        else:
+            _active_single_src = st.session_state.get("single_asc_uploaded_file")
         _single_discovered = _discover_messages_for_source(_active_single_src)
         if _single_discovered and _single_discovered.get("suggested_periods"):
             _periods = _single_discovered["suggested_periods"]
@@ -1717,8 +1737,12 @@ def main():
             del st.session_state["dffix_single_asc"]
         if "trial_single_asc" in st.session_state:
             del st.session_state["trial_single_asc"]
-        if st.session_state["single_file_tab_asc_tab_example_use_example_or_uploaded_file_choice"] == "Example File":
+        _load_src_mode = st.session_state["single_file_tab_asc_tab_example_use_example_or_uploaded_file_choice"]
+        if _load_src_mode == "Example File":
             _raw_asc_src = st.session_state["single_file_tab_asc_tab_example_file_choice"]
+            _raw_ias_src = []
+        elif _load_src_mode == "Workspace Folder (uploads/)":
+            _raw_asc_src = st.session_state.get("single_asc_workspace_file_choice")
             _raw_ias_src = []
         else:
             _raw_asc_src = st.session_state["single_asc_uploaded_file"]
@@ -3018,12 +3042,22 @@ def main():
                     type=["asc", "tar", "zip"],
                     help="Drag and drop or select a one or multiple .asc files that you wish to process. For efficient uploading it is also supported that the .asc files are compressed into a .zip or .tar file.",
                 )
+                st.caption(
+                    "Tip: In GitHub Codespaces / Cloud Run, large uncompressed `.asc` files (>30 MB) can trigger HTTP 413 — "
+                    "compress them into a `.zip` or drop them into `uploads/` in VS Code and select them below."
+                )
                 multi_asc_file_ias_files_uploaded = st.file_uploader(
                     "Upload all .ias files (or .zip/.tar of .ias files) associated with the .asc files. Leave empty if you don't use .ias files.",
                     accept_multiple_files=True,
                     key="multi_asc_file_ias_files_uploaded",
                     type=["ias", "zip", "tar"],
                     help="If the stimulus information is not part of the .asc file then all .ias files associated with your .asc files (or a .zip/.tar archive of them) should be put here.",
+                )
+                multi_asc_workspace_files = st.multiselect(
+                    "Or select .asc/.zip/.tar files from workspace uploads/ folder",
+                    options=_list_workspace_upload_files(),
+                    format_func=lambda p: str(p),
+                    key="multi_asc_workspace_files",
                 )
 
             with multi_algo_col:
@@ -3252,15 +3286,12 @@ def main():
                 "🚀 Process files",
                 help="Using the configuration set above this button will start the processing of all trials in all .asc files. The results will be displayed below once completed. Depending on the number of trials, this can take several minutes.",
             )
-        if process_trial_btn_multi and not (
-            "multi_asc_filelist" in st.session_state and len(st.session_state["multi_asc_filelist"]) > 0
-        ):
+        _combined_multi_asc = list(st.session_state.get("multi_asc_filelist") or []) + list(
+            st.session_state.get("multi_asc_workspace_files") or []
+        )
+        if process_trial_btn_multi and not _combined_multi_asc:
             st.warning("Please upload files to run processing.")
-        if (
-            process_trial_btn_multi
-            and "multi_asc_filelist" in st.session_state
-            and len(st.session_state["multi_asc_filelist"]) > 0
-        ):
+        if process_trial_btn_multi and _combined_multi_asc:
             if "dffix_multi_asc" in st.session_state:
                 del st.session_state["dffix_multi_asc"]
 
@@ -3290,7 +3321,7 @@ def main():
                 subjects_summary,
                 trials_quick_meta_df,
             ) = process_all_asc_files(
-                asc_files=multi_asc_filelist,
+                asc_files=_combined_multi_asc,
                 algo_choice_multi_asc=algo_choice_multi_asc,
                 ias_files=multi_asc_file_ias_files_uploaded,
                 close_gap_between_words=st.session_state["close_gap_between_words_multi_asc"],
@@ -3932,6 +3963,16 @@ def _cached_discover_asc_messages_by_path(path_str: str) -> dict:
 
 
 @st.cache_data
+def _list_workspace_upload_files() -> list[pl.Path]:
+    uploads_dir = pl.Path("uploads")
+    if not uploads_dir.exists():
+        return []
+    found: list[pl.Path] = []
+    for ext in ("*.asc", "*.zip", "*.tar"):
+        found.extend(uploads_dir.rglob(ext))
+    return sorted(set(found))
+
+
 def _cached_discover_asc_messages_bytes(name: str, raw_bytes: bytes) -> dict:
     buf = BytesIO(raw_bytes)
     buf.name = name

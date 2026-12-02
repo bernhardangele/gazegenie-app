@@ -6,5 +6,6 @@ plots/
 unzipped/
 configs/
 testfiles/*
+uploads/*
 *.log
 .DS_Store

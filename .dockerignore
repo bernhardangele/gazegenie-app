@@ -11,4 +11,5 @@ plots/
 unzipped/
 configs/
 testfiles/
+uploads/
 *.log
