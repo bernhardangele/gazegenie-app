@@ -467,7 +467,10 @@ def create_logger(name, level="DEBUG", file=None):
         logger.addHandler(ch)
     if file is not None:
         if sum([isinstance(handler, logging.FileHandler) for handler in logger.handlers]) == 0:
-            ch = logging.FileHandler(file, "a")
+            try:
+                ch = logging.FileHandler(file, "a")
+            except PermissionError:
+                ch = logging.FileHandler(pl.Path(tempfile.gettempdir()) / pl.Path(file).name, "a")
             ch.setFormatter(
                 logging.Formatter(
                     "%(asctime)s-{%(filename)s:%(lineno)d}-%(levelname)s >>> %(message)s",

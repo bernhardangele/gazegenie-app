@@ -26,12 +26,12 @@ RUN pip install --no-cache-dir --no-deps . \
     && python3 -c "import torch, torchvision, cairo, pytesseract; from gazegenie.alignment.dist_inference import set_up_models; print('Verified:', torch.__version__, torchvision.__version__)"
 
 ARG FETCH_OSF_TESTFILES=1
-RUN mkdir -p /app/results /app/plots /app/fonts /app/unzipped /app/testfiles \
+RUN mkdir -p /app/results /app/plots /app/fonts /app/unzipped /app/testfiles /app/uploads \
     && if [ "$FETCH_OSF_TESTFILES" = "1" ]; then \
         python3 /app/scripts/fetch_testfiles.py --target-dir /app/testfiles \
         && rm -f /app/testfiles/asc_files.zip; \
     fi \
-    && chown -R user:user /app/results /app/plots /app/fonts /app/unzipped /app/testfiles
+    && chown -R user:user /app
 
 USER user
 ENV HOME=/home/user \
